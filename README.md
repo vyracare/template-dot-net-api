@@ -37,6 +37,8 @@ A automacao:
 
 Por isso este template bruto nao compila antes do rename. Ele e um scaffold parametrizado.
 
+Os nomes dos parametros do MongoDB e JWT nao sao definidos automaticamente para producao. Configure `MONGO_PARAMETER_NAME` e `JWT_PARAMETER_NAME` para o ambiente apropriado, ou forneca as configuracoes hierarquicas equivalentes de forma segura. Sem essas configuracoes, a API nao esta pronta para iniciar. Nunca utilize o banco de producao para testes.
+
 ## Como ler este template
 
 Leia nesta ordem:
