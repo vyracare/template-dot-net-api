@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using [assembly-generic].Common.Configuration;
+using [assembly-generic].Common.Tenancy;
 using [assembly-generic].Infrastructure;
 using [assembly-generic].Infrastructure.DependencyInjection;
 
@@ -112,6 +113,7 @@ app.UseSwaggerUI(options =>
 app.UseHttpsRedirection();
 app.UseCors("DefaultCors");
 app.UseAuthentication();
+app.UseMiddleware<TenantContextMiddleware>();
 app.UseAuthorization();
 app.MapControllers().RequireAuthorization();
 
