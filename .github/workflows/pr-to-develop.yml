@@ -31,6 +31,19 @@ jobs:
         env:
           TEST_MONGO_URI: mongodb://127.0.0.1:27017
         run: dotnet test Vyracare.Api.Validacao.Tests/Vyracare.Api.Validacao.Tests.csproj --configuration Release
+      - name: Validar isolamento HTTP com dados sinteticos
+        env:
+          ASPNETCORE_URLS: http://127.0.0.1:51878
+          Mongo__ConnectionString: mongodb://127.0.0.1:27017
+          Jwt__Key: synthetic-only-template-test-key-123456789
+          Jwt__Issuer: synthetic-issuer
+          Jwt__Audience: synthetic-audience
+        run: |
+          set -euo pipefail
+          dotnet run --no-build -c Release --project Vyracare.Api.Validacao.csproj > /tmp/vyracare-template-http.log 2>&1 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
+          node scripts/template-http-smoke.cjs
       - name: Publicar artefato de validacao
         run: dotnet publish Vyracare.Api.Validacao.csproj --configuration Release --output ./publish
 
