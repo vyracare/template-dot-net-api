@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using MongoDB.Driver;
 using [assembly-generic].Common.Configuration;
 using [assembly-generic].Common.Time;
+using [assembly-generic].Common.Tenancy;
 using [assembly-generic].Features.[resource-generic].Create;
 using [assembly-generic].Features.[resource-generic].GetById;
 using [assembly-generic].Features.[resource-generic].List;
@@ -41,6 +42,8 @@ public static class ServiceCollectionExtensions
 /// </summary>
     public static IServiceCollection AddApplicationCore(this IServiceCollection services)
     {
+        services.AddHttpContextAccessor();
+        services.AddScoped<ITenantContext, HttpTenantContext>();
         services.AddSingleton<IClock, SystemClock>();
         services.AddScoped<I[resource-generic]Repository, Mongo[resource-generic]Repository>();
         services.AddScoped<Create[resource-generic]Handler>();

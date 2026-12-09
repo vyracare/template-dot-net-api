@@ -83,8 +83,8 @@ jwt_key = os.environ.get("JWT_KEY_RAW", "").strip() or "[jwt-key-generic]"
 jwt_issuer = os.environ.get("JWT_ISSUER_RAW", "").strip() or "[jwt-issuer-generic]"
 jwt_audience = os.environ.get("JWT_AUDIENCE_RAW", "").strip() or "[jwt-audience-generic]"
 jwt_expiry_minutes = os.environ.get("JWT_EXPIRY_MINUTES_RAW", "").strip() or "[jwt-expiry-minutes-generic]"
-mongo_parameter_name = "vyracare/shared/mongo-prod"
-jwt_parameter_name = "vyracare/shared/jwt-signing-prod"
+mongo_parameter_name = os.environ.get("MONGO_PARAMETER_NAME", "").strip()
+jwt_parameter_name = os.environ.get("JWT_PARAMETER_NAME", "").strip()
 
 replacements = {
     "[repo-generic]": repo_name,

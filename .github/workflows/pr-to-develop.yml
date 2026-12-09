@@ -10,6 +10,16 @@ on:
 jobs:
   ci-dot-net:
     runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ping:1})'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 6
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -18,7 +28,22 @@ jobs:
       - name: Gerar projeto de validacao
         run: bash rename-dotnet-project.sh vyracare-api-validacao vyracare_test registros
       - name: Testar projeto gerado
+        env:
+          TEST_MONGO_URI: mongodb://127.0.0.1:27017
         run: dotnet test Vyracare.Api.Validacao.Tests/Vyracare.Api.Validacao.Tests.csproj --configuration Release
+      - name: Validar isolamento HTTP com dados sinteticos
+        env:
+          ASPNETCORE_URLS: http://127.0.0.1:51878
+          Mongo__ConnectionString: mongodb://127.0.0.1:27017
+          Jwt__Key: synthetic-only-template-test-key-123456789
+          Jwt__Issuer: synthetic-issuer
+          Jwt__Audience: synthetic-audience
+        run: |
+          set -euo pipefail
+          dotnet run --no-build -c Release --project Vyracare.Api.Validacao.csproj > /tmp/vyracare-template-http.log 2>&1 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
+          node scripts/template-http-smoke.cjs
       - name: Publicar artefato de validacao
         run: dotnet publish Vyracare.Api.Validacao.csproj --configuration Release --output ./publish
 
