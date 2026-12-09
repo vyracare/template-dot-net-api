@@ -10,6 +10,16 @@ on:
 jobs:
   ci-dot-net:
     runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ping:1})'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 6
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -18,6 +28,8 @@ jobs:
       - name: Gerar projeto de validacao
         run: bash rename-dotnet-project.sh vyracare-api-validacao vyracare_test registros
       - name: Testar projeto gerado
+        env:
+          TEST_MONGO_URI: mongodb://127.0.0.1:27017
         run: dotnet test Vyracare.Api.Validacao.Tests/Vyracare.Api.Validacao.Tests.csproj --configuration Release
       - name: Publicar artefato de validacao
         run: dotnet publish Vyracare.Api.Validacao.csproj --configuration Release --output ./publish
